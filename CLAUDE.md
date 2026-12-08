@@ -34,6 +34,7 @@ Fix every hit that is party copy. Ignore numbers inside shader math and geometry
 |---|---|---|
 | `PARTY` config | `var PARTY = {` | host, age, day (YYYY-MM-DD), dayLabel, dayShort, time, place, mapQuery, timeZone, whatsapp. Most of the page reads from here. |
 | Tab title + link preview | `<title>`, `meta name="description"`, `og:title`, `og:description` | Hard-coded; not read from `PARTY`. |
+| Link-preview image | `og:image` | Points at this repo's demo; switch it to `https://<their-site>/docs/social-preview.jpg` once deployed (or their own picture, 1280×640). |
 | Door headline fallback | `id="doorTitle"` | JS overwrites it from `PARTY.age`; keep the HTML in sync anyway. |
 | Door subtitle | `id="doorLead"` | "Come help me pretend I'm still 22." Rewrite for their age. |
 | Send button fallback | `id="sendBtn"` | JS sets "Tell <host>"; keep the HTML in sync. |

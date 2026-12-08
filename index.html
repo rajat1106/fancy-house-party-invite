@@ -10,7 +10,13 @@ try{ document.documentElement.dataset.theme = localStorage.getItem("rb-theme") |
 <meta property="og:type" content="website">
 <meta property="og:title" content="Rajat's Birthday Bar">
 <meta property="og:description" content="Rajat is turning 23. Pick your drink, watch it poured, RSVP.">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex, nofollow"><!-- a real invite stays out of search; delete this line only for a public demo -->
+<!-- link preview for WhatsApp, iMessage, Slack: point og:image at your own site once deployed -->
+<meta property="og:image" content="https://rajat1106.github.io/fancy-house-party-invite/docs/social-preview.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A 3D bar pouring a drink, with bats, a full moon and a jack-o'-lantern">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040b0c'/%3E%3Cpath d='M20 16h24l-3 34a4 4 0 0 1-4 4H27a4 4 0 0 1-4-4z' fill='none' stroke='%23e9cb96' stroke-width='3'/%3E%3Cpath d='M22.3 32h19.4l-1.6 18H23.9z' fill='%23c9a063'/%3E%3C/svg%3E">
 <title>Rajat's Birthday Bar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -352,8 +358,8 @@ body,.btn,.item .nm,.door{transition:background-color .6s ease, color .6s ease, 
   var PARTY = {
     host: "Rajat",
     age: 23,
-    day: "2026-11-07",                  // YYYY-MM-DD, in the party's time zone
-    dayLabel: "Saturday 7 November",
+    day: "2027-10-30",                  // YYYY-MM-DD, in the party's time zone
+    dayLabel: "Saturday 30 October",
     dayShort: "Saturday",
     time: "20:00",
     place: "The Fizz, Leiden",

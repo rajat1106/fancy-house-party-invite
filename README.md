@@ -1,5 +1,9 @@
 # Fancy House Party Invite
 
+**A free, open-source party invitation website with a 3D bar, RSVP and a shopping list.** It works as a birthday invite, a Halloween party invite or a house party invite: send one link, and guests pick a drink, watch it poured in 3D and RSVP on WhatsApp.
+
+**[▶ Try the live demo](https://rajat1106.github.io/fancy-house-party-invite/)** · [Make your own](#1-make-it-yours-5-minutes) · [Deploy free on Vercel](#3-put-it-online-free-on-vercel)
+
 ![The spooky bar: a whiskey bottle pouring into a glass of ice, bats and a full moon behind, a jack-o'-lantern on the bar](docs/screenshots/spooky-pour.jpg)
 
 A party invite that's actually fun to open. Guests give their name, pick a drink, and watch a 3D bar pour it: ice drops in, the bottle tips, the mixer tops it up. If they say yes, two glasses clink. If they say no, the glass drains. Then they RSVP over WhatsApp with one tap.
@@ -34,8 +38,8 @@ Open `index.html` and find the `PARTY` block, near the top of the first `<script
 var PARTY = {
   host: "Rajat",                  // your first name: "Tell Rajat", "Rajat, it's Anna..."
   age: 23,                        // "I'm turning 23."
-  day: "2026-11-07",              // YYYY-MM-DD, drives the countdown
-  dayLabel: "Saturday 7 November",
+  day: "2027-10-30",              // YYYY-MM-DD, drives the countdown
+  dayLabel: "Saturday 30 October",
   dayShort: "Saturday",           // used in "See you Saturday"
   time: "20:00",
   place: "The Fizz, Leiden",      // shown on the invite
@@ -124,11 +128,18 @@ The shopping list assumes about 4 drinks per guest, 40 ml of spirit and 150 ml o
 | `test/rsvp.test.js` | Tests for saving answers |
 | `CLAUDE.md` | Instructions for Claude Code to customise this for you |
 | `docs/screenshots/` | The pictures in this README |
+| `docs/social-preview.jpg` | The picture that shows when the link is shared |
 
 ## Good to know
 
 - Each guest's answer is saved under their name plus a random ID kept in their browser. So two Annas don't overwrite each other, and a guest who changes their mind updates their own row. If the same guest answers on two phones, they show up twice.
 - Guests can switch spooky and classic themselves. Their browser remembers the choice.
+
+## Why this exists
+
+Paper invites get lost, event pages feel like admin, and a WhatsApp group chat is chaos. This is a digital party invitation that guests actually play with. And you find out what to buy before the party, not at the shop.
+
+Good for: birthday parties, Halloween parties, house parties, housewarmings, game nights, New Year's Eve, or any party with a bar.
 
 ## License
 
