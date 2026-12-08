@@ -4,13 +4,13 @@
 
 **[▶ Try the live demo](https://rajat1106.github.io/fancy-house-party-invite/)** · [Make your own](#1-make-it-yours-5-minutes) · [Deploy free on Vercel](#3-put-it-online-free-on-vercel)
 
-![The spooky bar: a whiskey bottle pouring into a glass of ice, bats and a full moon behind, a jack-o'-lantern on the bar](docs/screenshots/spooky-pour.jpg)
+![A 3D bar: a whiskey bottle pouring into a glass of ice, with the drink choices beside it](docs/screenshots/classic-pour.jpg)
 
 A party invite that's actually fun to open. Guests give their name, pick a drink, and watch a 3D bar pour it: ice drops in, the bottle tips, the mixer tops it up. If they say yes, two glasses clink. If they say no, the glass drains. Then they RSVP over WhatsApp with one tap.
 
 Every answer is also saved, so you get a private host page with a **shopping list**: how many bottles of each spirit, mixer and ice to buy.
 
-It comes in two looks, with a toggle in the corner: 🎃 **Spooky** (moon, bats, lightning, jack-o'-lantern) and 🥂 **Classic** (a calm cocktail bar).
+It comes in two looks, with a toggle in the corner: 🥂 **Classic** (a calm cocktail bar, the default) and 🎃 **Spooky** (moon, bats, lightning, a jack-o'-lantern) for Halloween.
 
 > **Get your own copy:** press **Use this template** at the top of this page (or fork it). Then open it in [Claude Code](https://claude.com/claude-code) and say *"Make this invite mine."* It reads [CLAUDE.md](CLAUDE.md), asks you a few questions, and changes everything for you.
 
@@ -18,13 +18,13 @@ It comes in two looks, with a toggle in the corner: 🎃 **Spooky** (moon, bats,
 
 | The door | Pick your poison |
 |---|---|
-| ![The spooky door: "I'm turning 23." with the date, venue, dress code and a name box](docs/screenshots/spooky-door.jpg) | ![Four 3D bottles on a mirror bar under a moon, with the list of spirits beside them](docs/screenshots/spooky-bar.jpg) |
-| **Say yes and the glasses clink** | **Flip the toggle for the classic bar** |
-| ![Two highballs of whiskey and cola meeting in the middle of the bar](docs/screenshots/spooky-clink.jpg) | ![The same clink in the calm classic theme](docs/screenshots/classic-clink.jpg) |
-| **The mixer swoops in and tops it up** | **Your back office with the shopping list** |
-| ![A bottle of tonic pouring into a gin and tonic, classic theme](docs/screenshots/classic-pour.jpg) | ![The host page: 5 coming, 1 bailing, and how many bottles of each spirit and mixer to buy](docs/screenshots/host-page.jpg) |
+| ![The door: "I'm turning 23." with the date, the venue and a name box](docs/screenshots/classic-door.jpg) | ![Four 3D bottles on a mirror bar, with the list of spirits beside them](docs/screenshots/classic-bar.jpg) |
+| **Say yes and the glasses clink** | **Your back office with the shopping list** |
+| ![Two highballs of whiskey and cola meeting in the middle of the bar](docs/screenshots/classic-clink.jpg) | ![The host page: 5 coming, 1 bailing, and how many bottles of each spirit and mixer to buy](docs/screenshots/host-page.jpg) |
+| **Flip the toggle for spooky mode** | **The mixer swoops in and tops it up** |
+| ![The spooky bar: the same bottles under a full moon with bats, a cobweb and a jack-o'-lantern](docs/screenshots/spooky-bar.jpg) | ![A bottle of tonic pouring into a gin and tonic in spooky mode](docs/screenshots/spooky-pour.jpg) |
 
-<p align="center"><img src="docs/screenshots/phone-spooky.jpg" width="300" alt="On a phone: the bar fills the top of the screen and the choices sit in a sheet below"><br><em>Made for phones: that's where your guests will open it.</em></p>
+<p align="center"><img src="docs/screenshots/phone-classic.jpg" width="300" alt="On a phone: the bar fills the top of the screen and the choices sit in a sheet below"><br><em>Made for phones: that's where your guests will open it.</em></p>
 
 ---
 
@@ -64,7 +64,7 @@ These still say "Rajat" or mention Leiden, 22 and 23. Search for them and change
 | Bottle labels ("RAJAT BAY", "RESERVE 23", "LEIDEN Dry Gin", "No. 23") | `bar.js`, the `label:` lines in `BOTTLES` |
 | The mango joke mentions Leiden and November | `index.html`, `QUIP2` |
 | Dress code (spooky only) | `index.html`, search for `Dress code:` (2 places) |
-| Default look: spooky or classic | `index.html`, the small script near the top: `\|\| "spooky"` → `\|\| "classic"` |
+| Default look: classic or spooky | `index.html`, the small script near the top: `\|\| "classic"` → `\|\| "spooky"`, and the toggle button's starting label |
 | Package name | `package.json`, `name` and `description` |
 
 ### The jokes

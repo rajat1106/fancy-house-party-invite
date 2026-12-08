@@ -10,7 +10,7 @@ This repo is a party invite. The person you're helping wants it to be **their** 
 - Date, start time, time zone
 - Venue name and address (for the Google Maps link)
 - WhatsApp number with country code. Ask for it; never invent one.
-- Default look: spooky or classic? Keep the toggle?
+- Default look: classic (default) or spooky? Keep the toggle?
 - Dress code (spooky mode shows one)
 - Tone: keep the rude, roasting jokes (default), tone them down, or rewrite them in their voice
 - Drinks: keep the 4 spirits and 8 mixers, or change them?
@@ -42,7 +42,7 @@ Fix every hit that is party copy. Ignore numbers inside shader math and geometry
 | Mixer/serve jokes | `var QUIP2` | The mango line mentions Leiden + November. |
 | Other copy | the `<section>`s, `message()`, `render()` (toast text), host page | "See you Saturday" comes from `PARTY.dayShort`. |
 | Dress code | search `Dress code:` | **Two** copies (door + under the date). Spooky-only via `.spooky-only`. |
-| Default theme | the inline script near `<meta name="theme-color">` | `\|\| "spooky"`; switch to `"classic"` if they want. |
+| Default theme | the inline script near `<meta name="theme-color">` | `\|\| "classic"`; switch to `"spooky"` if they want, and flip the `#themeToggle` button's starting icon/label/aria-pressed to match. |
 | Shopping-list maths | `drawRsvps()`: `PER`, `SHOT`, `TOP` | Drinks per guest, ml per pour. |
 
 ### `bar.js`
