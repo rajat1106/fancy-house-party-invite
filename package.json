@@ -1,9 +1,9 @@
 {
-  "name": "rajat-birthday-bar",
+  "name": "fancy-house-party-invite",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Rajat's birthday invite: pick a drink, watch it poured, RSVP.",
+  "description": "A 3D party invite: pick a drink, watch it poured, RSVP over WhatsApp. Spooky and classic themes.",
   "scripts": {
     "dev": "node dev-server.mjs",
     "test": "node --test"
@@ -13,5 +13,10 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rajat1106/fancy-house-party-invite.git"
   }
 }

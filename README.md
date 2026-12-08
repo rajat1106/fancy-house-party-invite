@@ -1,12 +1,26 @@
 # Fancy House Party Invite
 
+![The spooky bar: a whiskey bottle pouring into a glass of ice, bats and a full moon behind, a jack-o'-lantern on the bar](docs/screenshots/spooky-pour.jpg)
+
 A party invite that's actually fun to open. Guests give their name, pick a drink, and watch a 3D bar pour it: ice drops in, the bottle tips, the mixer tops it up. If they say yes, two glasses clink. If they say no, the glass drains. Then they RSVP over WhatsApp with one tap.
 
 Every answer is also saved, so you get a private host page with a **shopping list**: how many bottles of each spirit, mixer and ice to buy.
 
 It comes in two looks, with a toggle in the corner: 🎃 **Spooky** (moon, bats, lightning, jack-o'-lantern) and 🥂 **Classic** (a calm cocktail bar).
 
-> **Fastest way to make it yours:** open this folder in [Claude Code](https://claude.com/claude-code) and say *"Make this invite mine."* It reads [CLAUDE.md](CLAUDE.md), asks you a few questions, and changes everything for you.
+> **Get your own copy:** press **Use this template** at the top of this page (or fork it). Then open it in [Claude Code](https://claude.com/claude-code) and say *"Make this invite mine."* It reads [CLAUDE.md](CLAUDE.md), asks you a few questions, and changes everything for you.
+
+## See it
+
+| The door | Pick your poison |
+|---|---|
+| ![The spooky door: "I'm turning 23." with the date, venue, dress code and a name box](docs/screenshots/spooky-door.jpg) | ![Four 3D bottles on a mirror bar under a moon, with the list of spirits beside them](docs/screenshots/spooky-bar.jpg) |
+| **Say yes and the glasses clink** | **Flip the toggle for the classic bar** |
+| ![Two highballs of whiskey and cola meeting in the middle of the bar](docs/screenshots/spooky-clink.jpg) | ![The same clink in the calm classic theme](docs/screenshots/classic-clink.jpg) |
+| **The mixer swoops in and tops it up** | **Your back office with the shopping list** |
+| ![A bottle of tonic pouring into a gin and tonic, classic theme](docs/screenshots/classic-pour.jpg) | ![The host page: 5 coming, 1 bailing, and how many bottles of each spirit and mixer to buy](docs/screenshots/host-page.jpg) |
+
+<p align="center"><img src="docs/screenshots/phone-spooky.jpg" width="300" alt="On a phone: the bar fills the top of the screen and the choices sit in a sheet below"><br><em>Made for phones: that's where your guests will open it.</em></p>
 
 ---
 
@@ -109,8 +123,15 @@ The shopping list assumes about 4 drinks per guest, 40 ml of spirit and 150 ml o
 | `dev-server.mjs` | The local server for `npm run dev` |
 | `test/rsvp.test.js` | Tests for saving answers |
 | `CLAUDE.md` | Instructions for Claude Code to customise this for you |
+| `docs/screenshots/` | The pictures in this README |
 
 ## Good to know
 
 - Each guest's answer is saved under their name plus a random ID kept in their browser. So two Annas don't overwrite each other, and a guest who changes their mind updates their own row. If the same guest answers on two phones, they show up twice.
 - Guests can switch spooky and classic themselves. Their browser remembers the choice.
+
+## License
+
+[MIT](LICENSE). Use it for your own party, change anything, and share it. Credit is nice but not required.
+
+Built with [Three.js](https://threejs.org) and [Vercel](https://vercel.com). Fonts: Bodoni Moda, Jost and Creepster from Google Fonts.
