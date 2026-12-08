@@ -297,6 +297,7 @@ body,.btn,.item .nm,.door{transition:background-color .6s ease, color .6s ease, 
         <button class="item" type="button" data-rsvp="no" aria-pressed="false"><span class="nm">Can't, I'm boring</span></button>
       </div>
       <p class="toast" id="toast" aria-live="polite"></p>
+      <p class="small" id="calLinks" hidden>Add to calendar: <a class="linkish" id="calGoogle" target="_blank" rel="noopener" href="#">Google</a> · <a class="linkish" id="calIcs" download="party.ics" href="#">Apple / Outlook</a></p>
       <div class="field">
         <label class="vh" for="song">Song request</label>
         <input id="song" type="text" maxlength="80" placeholder="Song request (no Baby Shark)">
@@ -365,7 +366,10 @@ body,.btn,.item .nm,.door{transition:background-color .6s ease, color .6s ease, 
     place: "The Fizz, Leiden",
     mapQuery: "The Fizz Leiden",
     timeZone: "Europe/Amsterdam",
-    whatsapp: "+31-zxcvsdfvfdsv"       // country code first; only the digits are used
+    whatsapp: "+31-zxcvsdfvfdsv",      // country code first; only the digits are used
+    title: "Rajat's 23rd birthday",     // the calendar event's name
+    hours: 5,                           // how long it runs, for the calendar
+    sheetUrl: ""                        // your Google Sheet web app URL (see google-sheet/Code.gs); empty = save on Vercel
   };
 
   var SPIRITS = {whiskey:{label:"Whiskey", word:"whiskey"}, rum:{label:"Rum", word:"rum"}, gin:{label:"Gin", word:"gin"}, vodka:{label:"Vodka", word:"vodka"}};
@@ -443,6 +447,30 @@ body,.btn,.item .nm,.door{transition:background-color .6s ease, color .6s ease, 
     return hi + "Can't make " + PARTY.dayShort + ", sorry. Have " + d.pour + " for me. Happy " + ordinal(PARTY.age) + "!" + (song ? " Play " + song + " in my honour." : "");
   }
   function ordinal(n){ var t = n % 100, u = n % 10; return n + (t > 10 && t < 14 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th"); }
+  /* ---------- add to calendar ---------- */
+  // the party's start as a real moment in time, from its local date, time and time zone
+  function partyStart(){
+    var p = PARTY.day.split("-").map(Number), t = PARTY.time.split(":").map(Number), guess = Date.UTC(p[0], p[1] - 1, p[2], t[0], t[1]);
+    try{
+      var o = {}; new Intl.DateTimeFormat("en-US", {timeZone:PARTY.timeZone, hourCycle:"h23", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"})
+        .formatToParts(new Date(guess)).forEach(function(x){ o[x.type] = x.value; });
+      return new Date(guess - (Date.UTC(+o.year, +o.month - 1, +o.day, +o.hour, +o.minute) - guess));   // shift by the zone's offset
+    }catch(e){ return new Date(guess); }
+  }
+  function calendar(d){
+    var start = partyStart(), end = new Date(start.getTime() + PARTY.hours * 3600000);
+    var utc = function(x){ return x.toISOString().replace(/[-:]|\.\d{3}/g, ""); };
+    var details = "Your drink: " + d.title + ". " + location.origin + location.pathname;
+    var google = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(PARTY.title) +
+      "&dates=" + utc(start) + "/" + utc(end) + "&details=" + encodeURIComponent(details) + "&location=" + encodeURIComponent(PARTY.place);
+    var esc = function(v){ return String(v).replace(/\\/g, "\\\\").replace(/[,;]/g, "\\$&").replace(/\n/g, "\\n"); };
+    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Fancy House Party Invite//EN", "BEGIN:VEVENT",
+      "UID:" + PARTY.day + "-" + PARTY.host.replace(/\W/g, "") + "@fancy-house-party-invite", "DTSTAMP:" + utc(new Date()),
+      "DTSTART:" + utc(start), "DTEND:" + utc(end), "SUMMARY:" + esc(PARTY.title), "LOCATION:" + esc(PARTY.place),
+      "DESCRIPTION:" + esc(details), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    return {google:google, ics:"data:text/calendar;charset=utf-8," + encodeURIComponent(ics), start:start, end:end, raw:ics};
+  }
+  BAR.calendar = calendar;   // for tests
   function waLink(msg){ return "https://wa.me/" + PARTY.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent(msg); }
 
   /* ---------- tell the backend, so the host knows what to buy ---------- */
@@ -457,7 +485,10 @@ body,.btn,.item .nm,.door{transition:background-color .6s ease, color .6s ease, 
     var body = JSON.stringify({id:guestId, guest:state.name, attending:state.rsvp, spirit:state.spirit, serve:state.serve, drink:d.title, song:state.song.trim(), sentOnWhatsapp:sentOnce});
     if(body === lastPosted) return;
     lastPosted = body;
-    try{ fetch("/api/rsvp", {method:"POST", headers:{"Content-Type":"application/json"}, body:body, keepalive:true}).catch(function(){ lastPosted = ""; }); }catch(e){}
+    // a Google Sheet web app only accepts a plain "simple" request, and its reply can't be read from here
+    var req = PARTY.sheetUrl ? {url:PARTY.sheetUrl, opts:{method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:body, keepalive:true}}
+                             : {url:"/api/rsvp", opts:{method:"POST", headers:{"Content-Type":"application/json"}, body:body, keepalive:true}};
+    try{ fetch(req.url, req.opts).catch(function(){ lastPosted = ""; }); }catch(e){}
   }
 
   /* ---------- steps ---------- */
@@ -486,6 +517,8 @@ body,.btn,.item .nm,.door{transition:background-color .6s ease, color .6s ease, 
     $("#next-1").disabled = !s;
     $("#next-2").disabled = !d.complete;
     $("#toast").textContent = r === "yes" && d.complete ? d.title + " it is. See you " + PARTY.dayShort + (state.name ? ", " + first() : "") + "." : r === "no" ? "Fine. More for me." : "";
+    $("#calLinks").hidden = !(r === "yes" && d.complete);
+    if(r === "yes" && d.complete){ var cal = calendar(d); $("#calGoogle").href = cal.google; $("#calIcs").href = cal.ics; }
     var a = $("#sendBtn");
     if(msg){ a.href = waLink(msg); a.target = "_blank"; a.rel = "noopener"; a.removeAttribute("aria-disabled"); }
     else { a.href = "#"; a.removeAttribute("target"); a.setAttribute("aria-disabled", "true"); }
@@ -564,13 +597,17 @@ body,.btn,.item .nm,.door{transition:background-color .6s ease, color .6s ease, 
   /* ---------- the host's back office (open the invite with #host) ---------- */
   var SITE_URL = location.origin + location.pathname.replace(/index\.html$/, "");
   var rows = [];
+  if(PARTY.sheetUrl){
+    $("#hostLogin").hidden = true;
+    hostError("Answers go straight to your Google Sheet, with an email for each new one. The Shopping list tab adds up what to buy.");
+  }
   function showHost(){
     var on = location.hash === "#host";
     $("#host").hidden = !on;
     if(on){
       $("#door").classList.add("gone"); document.documentElement.classList.remove("at-door");
       var k = null; try{ k = sessionStorage.getItem("rb-host"); }catch(e){}
-      if(k){ $("#hostKey").value = k; loadRsvps(); }
+      if(k && !PARTY.sheetUrl){ $("#hostKey").value = k; loadRsvps(); }
     }
   }
   function hostError(msg){ var el = $("#hostErr"); el.textContent = msg || ""; el.hidden = !msg; }

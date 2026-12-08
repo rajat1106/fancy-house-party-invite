@@ -10,6 +10,7 @@ This repo is a party invite. The person you're helping wants it to be **their** 
 - Date, start time, time zone
 - Venue name and address (for the Google Maps link)
 - WhatsApp number with country code. Ask for it; never invent one.
+- Where answers should go: their own Google Sheet with email alerts (default, free, works on GitHub Pages) or Vercel with the built-in host page. See README §3.
 - Default look: classic (default) or spooky? Keep the toggle?
 - Dress code (spooky mode shows one)
 - Tone: keep the rude, roasting jokes (default), tone them down, or rewrite them in their voice
@@ -32,7 +33,8 @@ Fix every hit that is party copy. Ignore numbers inside shader math and geometry
 ### `index.html`
 | Spot | How to find it | Notes |
 |---|---|---|
-| `PARTY` config | `var PARTY = {` | host, age, day (YYYY-MM-DD), dayLabel, dayShort, time, place, mapQuery, timeZone, whatsapp. Most of the page reads from here. |
+| `PARTY` config | `var PARTY = {` | host, age, day (YYYY-MM-DD), dayLabel, dayShort, time, place, mapQuery, timeZone, whatsapp, title (calendar event name), hours (party length), sheetUrl. Most of the page reads from here. |
+| `PARTY.sheetUrl` | | Their Apps Script web-app URL (ends in `/exec`). You can't create it for them: walk them through README §3 Option A, then paste their URL in. Empty means answers go to `/api/rsvp` on Vercel. |
 | Tab title + link preview | `<title>`, `meta name="description"`, `og:title`, `og:description` | Hard-coded; not read from `PARTY`. |
 | Link-preview image | `og:image` | Points at this repo's demo; switch it to `https://<their-site>/docs/social-preview.jpg` once deployed (or their own picture, 1280×640). |
 | Door headline fallback | `id="doorTitle"` | JS overwrites it from `PARTY.age`; keep the HTML in sync anyway. |
@@ -64,14 +66,14 @@ Renaming a drink's **label** is just text: the button text in `index.html`, plus
 Adding, removing or re-ID-ing a drink touches all of these. Keep them in step:
 
 1. `index.html`: the button (`data-spirit="..."` / `data-mixer="..."` with its `--c` dot colour), `SPIRITS` or `MIXERS`, `QUIP2` (mixers).
-2. `api/rsvp.js`: the `SPIRITS` / `SERVES` allow-lists. Answers with unknown ids are rejected.
+2. `api/rsvp.js` **and** `google-sheet/Code.gs`: the `SPIRITS` / `SERVES` (and `MIXERS`) allow-lists. Answers with unknown ids are rejected. In `Code.gs` the **Shopping list** tab is built from the same lists. If they already set up their sheet, tell them to delete the Shopping list tab (it rebuilds on the next answer) and redeploy the script as a new version.
 3. `bar.js`:
    - `SPIRITS` / `MIXER_KEYS` arrays
    - `LIQ` (liquid colour + opacity)
    - `MIXER_HEX` (mixer bottle band/cap colour), `FIZZY` (bubbles)
    - for a spirit: a `BOTTLES` entry (shape, cap, glass tint, label)
    - The back bar lines up exactly **4** spirit bottles (`lineupX` spaces them at `.14 + .24 * i`). For 3 or 5, change that spacing so they fit.
-4. `test/rsvp.test.js` if you renamed ids it uses (`rum`, `gin`, `cola`).
+4. `test/rsvp.test.js` and `test/sheet.test.js` if you renamed ids they use (`whiskey`, `rum`, `gin`, `cola`, `tonic`).
 
 Then run the drink through once in the browser: the pour, the colour, the clink.
 
