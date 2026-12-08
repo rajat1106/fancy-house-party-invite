@@ -1,0 +1,13 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "birthday-bar",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "dev-server.mjs"
+      ],
+      "port": 5173
+    }
+  ]
+}

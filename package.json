@@ -1,0 +1,17 @@
+{
+  "name": "rajat-birthday-bar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rajat's birthday invite: pick a drink, watch it poured, RSVP.",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.8.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

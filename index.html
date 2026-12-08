@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#040b0c">
+<script>/* spooky unless this browser picked classic: set before first paint so there's no flash */
+try{ document.documentElement.dataset.theme = localStorage.getItem("rb-theme") || "spooky"; }catch(e){ document.documentElement.dataset.theme = "spooky"; }</script>
+<meta name="description" content="Rajat's 23rd. Pick your drink, watch it poured, and RSVP.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rajat's Birthday Bar">
+<meta property="og:description" content="Rajat is turning 23. Pick your drink, watch it poured, RSVP.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040b0c'/%3E%3Cpath d='M20 16h24l-3 34a4 4 0 0 1-4 4H27a4 4 0 0 1-4-4z' fill='none' stroke='%23e9cb96' stroke-width='3'/%3E%3Cpath d='M22.3 32h19.4l-1.6 18H23.9z' fill='%23c9a063'/%3E%3C/svg%3E">
+<title>Rajat's Birthday Bar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Creepster&family=Jost:wght@300;400;500;600&display=swap">
+<style>
+/* Phones: the bar fills the top of the screen and the choices sit in a sheet below it.
+   Wide screens: choices in a column on the left, the bar on the right. One dark look, on purpose. */
+:root{
+  color-scheme: dark;
+  --bg:#040b0c;
+  --sheet:rgba(5,12,13,.94);
+  --fg:#eef4f2;
+  --muted:#93a6a3;
+  --faint:#5f726f;
+  --line:rgba(222,242,238,.13);
+  --brass:#c9a063;
+  --brass-hi:#e9cb96;
+  --ink:#0d0a06;
+  --stage-h:min(60svh,560px);
+  --col:440px;
+  --font-display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;
+  --font-body:"Jost","Futura","Avenir Next","Century Gothic",system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0; background:var(--bg); color:var(--fg); font-family:var(--font-body); font-weight:300; font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased}
+
+#scene{position:fixed; inset:0; width:100%; height:100%; display:block; z-index:0; background:radial-gradient(80% 60% at 70% 45%, #0b2a2c 0, #061314 45%, var(--bg) 80%)}
+.vignette{position:fixed; inset:0; z-index:1; pointer-events:none; background:radial-gradient(130% 100% at 60% 45%, transparent 55%, rgba(0,0,0,.55))}
+.veil{position:fixed; inset:0; z-index:1; pointer-events:none; display:none}
+
+/* ---------- the door ---------- */
+.door{position:fixed; inset:0; z-index:20; display:grid; place-items:center; padding:24px 16px; background:radial-gradient(120% 90% at 50% 35%, rgba(4,11,12,.55), rgba(4,11,12,.94) 70%); transition:opacity .9s ease, visibility .9s}
+.door.gone{opacity:0; visibility:hidden}
+.at-door .page{visibility:hidden}
+.door-card{width:min(100%,420px); display:grid; gap:14px; text-align:left}
+.door h1{margin:0; font-family:var(--font-display); font-style:italic; font-weight:500; font-size:clamp(2.2rem,10vw,3.4rem); line-height:1.02; text-wrap:balance}
+.door h1 + p{margin:0; font-family:var(--font-display); font-style:italic; font-size:1.25rem; color:var(--fg); opacity:.82; max-width:34ch}
+.door input{width:100%; font:inherit; font-size:1.05rem; color:var(--fg); background:transparent; border:0; border-bottom:1px solid var(--line); padding:8px 0; border-radius:0}
+.door input:focus{outline:none; border-bottom-color:var(--brass-hi)}
+.door input.missing{border-bottom-color:var(--brass-hi)}
+.door p.door-hint{margin:8px 0 0; font-size:.84rem; color:var(--brass-hi)}
+.door .facts{display:grid; gap:3px; margin-top:10px; font-size:.86rem; color:var(--muted)}
+.door .actions{margin-top:6px}
+.door-card > *{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.door-card > :nth-child(2){animation-delay:.12s} .door-card > :nth-child(3){animation-delay:.24s}
+.door-card > :nth-child(4){animation-delay:.36s} .door-card > :nth-child(5){animation-delay:.48s}
+@keyframes rise{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+
+/* ---------- page ---------- */
+.page{position:relative; z-index:2; min-height:100%}
+.stage-space{height:var(--stage-h)}
+.col{position:relative; margin-top:-26px; padding:22px 16px 34px; background:var(--sheet); border-radius:22px 22px 0 0; min-height:calc(100svh - var(--stage-h) + 26px);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); box-shadow:0 -1px 0 var(--line)}
+.col::before{content:""; position:absolute; left:50%; top:8px; width:38px; height:4px; margin-left:-19px; border-radius:2px; background:var(--line)}
+.col > .when{margin:0 0 6px; font-size:.74rem; letter-spacing:.06em; color:var(--muted)}
+.countdown{font-variant-numeric:tabular-nums}
+
+.sec{display:none}
+.sec.on{display:block; animation:secIn .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes secIn{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+
+h1,h2{margin:0; font-family:var(--font-display); font-style:italic; font-weight:500; line-height:1.06; text-wrap:balance}
+.sec h1{font-size:clamp(1.8rem,7.4vw,2.7rem); margin-top:6px}
+.sec h2{font-size:clamp(1.6rem,6.6vw,2.3rem); margin-top:6px}
+#h-3{margin-bottom:14px}
+.lead{margin:10px 0 0; color:#b7c6c3; font-size:1rem; line-height:1.45; max-width:36ch}
+.lead + .list, .lead + .mixgrid{margin-top:18px}
+
+.list{display:grid}
+.item{
+  appearance:none; -webkit-appearance:none; background:none; border:0; border-top:1px solid var(--line); border-radius:0;
+  width:100%; margin:0; padding:11px 0; text-align:left; color:var(--fg); font:inherit; cursor:pointer;
+  display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:10px; align-items:baseline; -webkit-tap-highlight-color:transparent;
+}
+.item:last-child{border-bottom:1px solid var(--line)}
+.item .nm{font-family:var(--font-display); font-weight:500; font-size:clamp(1.3rem,5.6vw,1.7rem); line-height:1.1; transition:color .3s ease}
+.item .nt{grid-column:1/-1; font-family:var(--font-display); font-style:italic; font-size:1.05rem; line-height:1.35; color:var(--brass-hi); max-height:0; opacity:0; overflow:hidden; transition:max-height .4s ease, opacity .4s ease, margin .4s ease}
+.item:hover .nm{color:var(--brass-hi)}
+.item[aria-pressed="true"] .nm{color:var(--brass-hi); font-style:italic}
+.item[aria-pressed="true"] .nt{max-height:5.6em; opacity:1; margin-top:6px}
+.item:focus-visible{outline:1px solid var(--brass-hi); outline-offset:2px}
+.quip{margin:14px 0 0; font-family:var(--font-display); font-style:italic; font-size:1.08rem; line-height:1.35; color:var(--brass-hi); min-height:1.4em}
+
+.mixgrid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:14px}
+.mixgrid .item{grid-template-columns:auto minmax(0,1fr); align-items:center; padding:10px 0}
+.mixgrid .item:nth-last-child(2){border-bottom:1px solid var(--line)}
+.mixgrid .nm{font-family:var(--font-body); font-weight:400; font-size:.95rem}
+.mixgrid .item[aria-pressed="true"] .nm{font-style:normal; font-weight:500}
+.dot{width:11px; height:11px; border-radius:50%; background:var(--c); box-shadow:inset 0 0 0 1px var(--line)}
+.serves .item .nm{font-size:clamp(1.15rem,5vw,1.45rem)}
+.or{margin:16px 0 2px; font-family:var(--font-display); font-style:italic; font-size:1rem; color:var(--muted)}
+
+.actions{display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-top:18px}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 20px; border:1px solid var(--brass); border-radius:0; white-space:nowrap;
+  font:inherit; font-weight:500; font-size:.74rem; letter-spacing:.18em; text-transform:uppercase; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.btn-primary{background:var(--brass); color:var(--ink)}
+.btn-primary:hover{background:var(--brass-hi)}
+.btn-ghost{background:transparent; color:var(--brass)}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.35; cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--brass-hi); outline-offset:3px}
+.linkish{appearance:none; background:none; border:0; padding:6px 0; font:inherit; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); cursor:pointer; text-decoration:underline; text-underline-offset:4px}
+a.linkish{display:inline-block}
+
+.field{margin-top:16px; display:grid; gap:4px}
+.field input{width:100%; font:inherit; font-size:.95rem; color:var(--fg); background:transparent; border:0; border-bottom:1px solid var(--line); padding:8px 0; border-radius:0}
+.field input:focus{outline:none; border-bottom-color:var(--brass-hi)}
+.field input::placeholder{color:var(--faint)}
+.toast{margin:12px 0 0; font-family:var(--font-display); font-style:italic; font-size:1.05rem; color:var(--brass-hi); min-height:1.4em}
+.small{margin:12px 0 0; font-size:.76rem; color:var(--muted)}
+p.where{display:block; margin-top:26px; padding-top:14px; border-top:1px solid var(--line); font-size:.82rem; color:var(--muted)}
+p.where .linkish{padding:0; font-size:.72rem}
+
+/* ---------- the host's back office ---------- */
+.host{position:fixed; inset:0; z-index:30; overflow:auto; background:var(--bg); padding:28px 16px 48px}
+.host-inner{max-width:760px; margin:0 auto; display:grid; gap:14px}
+.host .label{margin:0; font-size:.6rem; font-weight:500; letter-spacing:.26em; text-transform:uppercase; color:var(--brass)}
+.host h2{font-size:clamp(1.8rem,6vw,2.4rem)}
+.host h3{margin:18px 0 0; font-family:var(--font-display); font-style:italic; font-weight:500; font-size:1.35rem}
+.host input[type=password], .host textarea{width:100%; font:inherit; font-size:.95rem; color:var(--fg); background:rgba(255,255,255,.03); border:1px solid var(--line); padding:10px}
+.host textarea{min-height:120px}
+.host .err{color:var(--brass-hi); margin:0; font-size:.9rem}
+.stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+.stat{border:1px solid var(--line); padding:12px}
+.stat b{display:block; font-family:var(--font-display); font-style:italic; font-weight:500; font-size:2rem; line-height:1}
+.stat span{font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted)}
+.shop{list-style:none; margin:0; padding:0; display:grid; gap:0}
+.shop li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:9px 0; border-top:1px solid var(--line); align-items:baseline}
+.shop li:last-child{border-bottom:1px solid var(--line)}
+.shop .why{display:block; font-size:.78rem; color:var(--muted)}
+.shop .qty{font-family:var(--font-display); font-style:italic; font-size:1.15rem; color:var(--brass-hi); white-space:nowrap}
+.table-wrap{overflow-x:auto}
+table{width:100%; border-collapse:collapse; font-size:.86rem}
+th,td{text-align:left; padding:8px 10px 8px 0; border-top:1px solid var(--line); vertical-align:top}
+th{font-size:.6rem; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); border-top:0}
+td.no{color:var(--faint)}
+.host ul.links{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.host ul.links li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; border-top:1px solid var(--line); padding-top:8px}
+.host code{font-size:.78rem; color:var(--muted); overflow-wrap:anywhere}
+.host .note{margin:0; font-size:.8rem; color:var(--muted)}
+
+@media (max-width:699px) and (max-height:740px){
+  :root{--stage-h:min(54svh,420px)}
+  .lead{margin:6px 0 10px}
+  .item{padding:9px 0}
+  #sec-1 .item .nm{font-size:clamp(1.2rem,5.4vw,1.6rem)}
+}
+@media (max-width:699px){
+  .btn{padding:0 14px; font-size:.7rem; letter-spacing:.12em}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+  .stat b{font-size:1.6rem}
+}
+@media (min-width:900px), (min-width:700px) and (orientation:landscape){
+  .veil{display:block; background:linear-gradient(90deg, rgba(4,11,12,.9) 0, rgba(4,11,12,.58) calc(var(--col) * .9), rgba(4,11,12,0) calc(var(--col) + 120px))}
+  .stage-space{display:none}
+  .page{display:grid; grid-template-columns:minmax(0,var(--col)) 1fr; min-height:100vh; padding-inline:28px}
+  .col{margin:0; background:none; border-radius:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; padding:40px 0; min-height:100vh; display:flex; flex-direction:column; justify-content:center}
+  .col::before{display:none}
+  .lead{font-size:.95rem}
+}
+@media (prefers-reduced-motion: reduce){
+  .sec.on,.door-card > *{animation:none}
+  .item .nm,.item .nt,.door{transition:none}
+}
+[hidden]{display:none !important}
+
+/* ---------- theme toggle ---------- */
+.theme-toggle{position:fixed; top:max(12px, env(safe-area-inset-top)); right:12px; z-index:40; display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 14px;
+  font:inherit; font-size:.68rem; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:var(--fg); background:rgba(0,0,0,.45); border:1px solid var(--line); border-radius:999px;
+  cursor:pointer; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); -webkit-tap-highlight-color:transparent}
+.theme-toggle:hover{border-color:var(--brass)}
+.theme-toggle:focus-visible{outline:2px solid var(--brass-hi); outline-offset:3px}
+.theme-toggle .ic{font-size:1rem; letter-spacing:0}
+body,.btn,.item .nm,.door{transition:background-color .6s ease, color .6s ease, border-color .6s ease}
+.web{position:fixed; top:0; right:0; width:min(34vw,220px); height:auto; z-index:1; pointer-events:none; opacity:0; transition:opacity .8s ease}
+.web path{fill:none; stroke:rgba(225,215,240,.32); stroke-width:.8}
+
+/* ---------- spooky: same words, haunted bar ---------- */
+:root[data-theme="spooky"]{
+  --bg:#07040a; --sheet:rgba(12,6,16,.94); --fg:#efe6d8; --muted:#a493b0; --faint:#6a5a75; --line:rgba(205,175,235,.15);
+  --brass:#ff7a1a; --brass-hi:#ffb35c; --ink:#160800;
+}
+:root[data-theme="spooky"] .web{opacity:1}
+.spooky-only{display:none}
+:root[data-theme="spooky"] .spooky-only{display:block}
+.dress{color:var(--brass-hi) !important; letter-spacing:.04em}
+:root[data-theme="spooky"] #scene{background:radial-gradient(80% 60% at 70% 40%, #2a0f33 0, #12061a 45%, var(--bg) 80%)}
+:root[data-theme="spooky"] .door{background:radial-gradient(120% 90% at 50% 35%, rgba(10,4,14,.5), rgba(7,4,10,.95) 70%)}
+:root[data-theme="spooky"] .lead{color:#c9b9d2}
+:root[data-theme="spooky"] h1, :root[data-theme="spooky"] h2{font-family:"Creepster",var(--font-display); font-style:normal; font-weight:400; letter-spacing:.03em; color:var(--brass-hi); text-shadow:0 0 22px rgba(255,110,20,.35)}
+:root[data-theme="spooky"] .door h1{font-size:clamp(2.6rem,12vw,4rem)}
+:root[data-theme="spooky"] .btn-primary{box-shadow:0 0 24px rgba(255,110,20,.28)}
+@media (min-width:900px), (min-width:700px) and (orientation:landscape){
+  :root[data-theme="spooky"] .veil{background:linear-gradient(90deg, rgba(7,4,10,.92) 0, rgba(7,4,10,.6) calc(var(--col) * .9), rgba(7,4,10,0) calc(var(--col) + 120px))}
+}
+.vh{position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="veil" aria-hidden="true"></div>
+<svg class="web" aria-hidden="true" viewBox="0 0 220 220"><path d="M220 0L220.0 230.0 M220 0L160.5 222.2 M220 0L105.0 199.2 M220 0L57.4 162.6 M220 0L20.8 115.0 M220 0L-2.2 59.5 M220 0L-10.0 0.0 M220.0 40.0Q215.4 34.6 209.6 38.6Q206.6 32.2 200.0 34.6Q198.8 27.7 191.7 28.3Q192.3 21.2 185.4 20.0Q187.8 13.4 181.4 10.4Q185.4 4.6 180.0 0.0 M220.0 75.0Q211.5 64.9 200.6 72.4Q195.0 60.5 182.5 65.0Q180.2 51.9 167.0 53.0Q168.1 39.8 155.0 37.5Q159.5 25.0 147.6 19.4Q155.1 8.5 145.0 0.0 M220.0 112.0Q207.2 96.9 191.0 108.2Q182.6 90.3 164.0 97.0Q160.5 77.5 140.8 79.2Q142.5 59.5 123.0 56.0Q129.7 37.4 111.8 29.0Q123.1 12.8 108.0 0.0 M220.0 150.0Q202.9 129.8 181.2 144.9Q169.9 120.9 145.0 129.9Q140.3 103.8 113.9 106.1Q116.2 79.7 90.1 75.0Q99.1 50.1 75.1 38.8Q90.2 17.1 70.0 0.0 M220.0 190.0Q198.4 164.4 170.8 183.5Q156.6 153.2 125.0 164.5Q119.1 131.5 85.6 134.4Q88.5 100.9 55.5 95.0Q66.8 63.4 36.5 49.2Q55.6 21.6 30.0 0.0"/></svg>
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="true"><span class="ic" aria-hidden="true">🎃</span><span class="tx">Spooky</span></button>
+
+<div class="door" id="door" role="dialog" aria-modal="true" aria-labelledby="doorTitle">
+  <form class="door-card" id="doorForm" autocomplete="off">
+    <h1 id="doorTitle">I'm turning 23.</h1>
+    <p id="doorLead">Come help me pretend I'm still 22.</p>
+    <div id="nameField">
+      <label class="vh" for="guestName">Your name</label>
+      <input id="guestName" name="guestName" type="text" maxlength="40" placeholder="And you are?" autocomplete="given-name" aria-describedby="nameHint">
+      <p class="door-hint" id="nameHint" role="alert" hidden>Cute. Name first, stranger.</p>
+    </div>
+    <div class="facts">
+      <div data-fill="when"></div>
+      <div data-fill="place"></div>
+      <div class="spooky-only dress">Dress code: dress as spooky as possible.</div>
+    </div>
+    <div class="actions"><button class="btn btn-primary" type="submit" id="enterBtn">Let me in</button></div>
+  </form>
+</div>
+
+<main class="page">
+  <div class="stage-space" aria-hidden="true"></div>
+  <div class="col" id="col">
+    <p class="when"><span data-fill="day"></span> · <span class="countdown" id="countdown">soon</span></p>
+    <p class="when spooky-only dress">Dress code: dress as spooky as possible.</p>
+
+    <section class="sec on" id="sec-1" aria-labelledby="h-1">
+      <h1 id="h-1">What's your poison?</h1>
+      <p class="lead">The spirits are on me.</p>
+      <p class="lead">Beer? Bring your own, cheapskate.</p>
+      <div class="list" role="group" aria-label="Spirits">
+        <button class="item" type="button" data-spirit="whiskey" aria-pressed="false"><span class="nm">Whiskey</span><span class="nt">Whiskey. Look at you, pretending to be a grown-up.</span></button>
+        <button class="item" type="button" data-spirit="rum" aria-pressed="false"><span class="nm">Rum</span><span class="nt">Pirate behaviour. Someone's losing a shoe tonight.</span></button>
+        <button class="item" type="button" data-spirit="gin" aria-pressed="false"><span class="nm">Gin</span><span class="nt">Gin? Whose mum let you in?</span></button>
+        <button class="item" type="button" data-spirit="vodka" aria-pressed="false"><span class="nm">Vodka</span><span class="nt">Vodka. So we're not remembering tonight then.</span></button>
+        <button class="item" type="button" data-spirit="none" aria-pressed="false"><span class="nm">Something soft</span><span class="nt">Sober at my birthday. Coward. Brave coward.</span></button>
+      </div>
+      <div class="actions"><button class="btn btn-primary" type="button" id="next-1" data-go="2" disabled>Go on</button></div>
+    </section>
+
+    <section class="sec" id="sec-2" aria-labelledby="h-2">
+      <h2 id="h-2">How do you take it?</h2>
+      <p class="lead">Zero sugar where I can. Calories don't count on birthdays anyway.</p>
+      <div class="mixgrid" role="group" aria-label="Mixers">
+        <button class="item" type="button" data-mixer="cola" aria-pressed="false" style="--c:#3a1608"><span class="dot"></span><span class="nm">Cola</span></button>
+        <button class="item" type="button" data-mixer="lime" aria-pressed="false" style="--c:#cfe6a6"><span class="dot"></span><span class="nm">Lemon-lime</span></button>
+        <button class="item" type="button" data-mixer="orange" aria-pressed="false" style="--c:#ef7413"><span class="dot"></span><span class="nm">Orange</span></button>
+        <button class="item" type="button" data-mixer="mango" aria-pressed="false" style="--c:#f2ae1c"><span class="dot"></span><span class="nm">Mango</span></button>
+        <button class="item" type="button" data-mixer="grape" aria-pressed="false" style="--c:#5d2a86"><span class="dot"></span><span class="nm">Grape</span></button>
+        <button class="item" type="button" data-mixer="tonic" aria-pressed="false" style="--c:#dfeaf2"><span class="dot"></span><span class="nm">Tonic</span></button>
+        <button class="item" type="button" data-mixer="soda" aria-pressed="false" style="--c:#eef1f3"><span class="dot"></span><span class="nm">Sparkling water</span></button>
+        <button class="item" type="button" data-mixer="ginger" aria-pressed="false" style="--c:#d39a3e"><span class="dot"></span><span class="nm">Ginger ale</span></button>
+      </div>
+      <p class="quip" id="quip2" aria-live="polite"></p>
+      <div id="serveGroup">
+        <p class="or">or straight up</p>
+        <div class="list serves" role="group" aria-label="Without a mixer">
+          <button class="item" type="button" data-serve="neat" aria-pressed="false"><span class="nm">Neat</span></button>
+          <button class="item" type="button" data-serve="rocks" aria-pressed="false"><span class="nm">On the rocks</span></button>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" id="next-2" data-go="3" disabled>Pour it</button>
+        <button class="linkish" type="button" data-go="1">Changed my mind</button>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-3" aria-labelledby="h-3">
+      <h2 id="h-3">So. Coming?</h2>
+      <div class="list" role="group" aria-label="RSVP">
+        <button class="item" type="button" data-rsvp="yes" aria-pressed="false"><span class="nm">Wouldn't miss it</span></button>
+        <button class="item" type="button" data-rsvp="no" aria-pressed="false"><span class="nm">Can't, I'm boring</span></button>
+      </div>
+      <p class="toast" id="toast" aria-live="polite"></p>
+      <div class="field">
+        <label class="vh" for="song">Song request</label>
+        <input id="song" type="text" maxlength="80" placeholder="Song request (no Baby Shark)">
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" id="sendBtn" href="#" aria-disabled="true">Tell Rajat</a>
+        <button class="linkish" type="button" data-go="1">Different drink</button>
+      </div>
+      <p class="small">Opens WhatsApp with the message written. You just hit send.</p>
+    </section>
+
+    <p class="where"><span data-fill="place"></span> · <a class="linkish" id="mapLink" target="_blank" rel="noopener" href="#">Find it</a></p>
+  </div>
+  <div aria-hidden="true"></div>
+</main>
+
+<div class="host" id="host" hidden>
+  <div class="host-inner">
+    <p class="label">Back office</p>
+    <h2>Who's drinking what</h2>
+
+    <form id="hostLogin" class="actions" style="margin-top:0">
+      <label class="vh" for="hostKey">Host password</label>
+      <input id="hostKey" type="password" placeholder="Host password" autocomplete="current-password" style="flex:1 1 220px">
+      <button class="btn btn-primary" type="submit">Show me</button>
+    </form>
+    <p class="err" id="hostErr" hidden></p>
+
+    <div id="hostData" hidden>
+      <div class="stats">
+        <div class="stat"><b id="stYes">0</b><span>Coming</span></div>
+        <div class="stat"><b id="stNo">0</b><span>Bailing</span></div>
+        <div class="stat"><b id="stSent">0</b><span>Texted you</span></div>
+      </div>
+      <h3>Shopping list</h3>
+      <p class="note" id="shopNote"></p>
+      <ul class="shop" id="shop"></ul>
+      <h3>The orders</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Guest</th><th>Coming</th><th>Drink</th><th>Song</th><th>WhatsApp</th><th>When</th></tr></thead>
+        <tbody id="orders"></tbody>
+      </table></div>
+      <div class="actions"><button class="btn btn-ghost" type="button" id="hostRefresh">Refresh</button><button class="linkish" type="button" id="hostCsv">Download CSV</button></div>
+    </div>
+
+    <h3>Guest links</h3>
+    <p class="note">One name per line. Each guest gets a link that opens with their name already at the door.</p>
+    <textarea id="hostNames" aria-label="Guest names" placeholder="Anna&#10;Joost de Vries&#10;Priya"></textarea>
+    <div class="actions" style="margin-top:0"><button class="btn btn-primary" type="button" id="hostMake">Make links</button><button class="btn btn-ghost" type="button" id="hostCopyAll" disabled>Copy all</button></div>
+    <ul class="links" id="hostList"></ul>
+    <a class="linkish" href="#" id="hostClose">Back to the invite</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- the party: change these ---------- */
+  var PARTY = {
+    host: "Rajat",
+    age: 23,
+    day: "2026-11-07",                  // YYYY-MM-DD, in the party's time zone
+    dayLabel: "Saturday 7 November",
+    dayShort: "Saturday",
+    time: "20:00",
+    place: "The Fizz, Leiden",
+    mapQuery: "The Fizz Leiden",
+    timeZone: "Europe/Amsterdam",
+    whatsapp: "+31-zxcvsdfvfdsv"       // country code first; only the digits are used
+  };
+
+  var SPIRITS = {whiskey:{label:"Whiskey", word:"whiskey"}, rum:{label:"Rum", word:"rum"}, gin:{label:"Gin", word:"gin"}, vodka:{label:"Vodka", word:"vodka"}};
+  var MIXERS = {
+    cola:{short:"cola", word:"cola"}, lime:{short:"lemon-lime", word:"lemon-lime soda"},
+    orange:{short:"orange", word:"orange soda"}, mango:{short:"mango", word:"mango soda"}, grape:{short:"grape", word:"grape soda"},
+    tonic:{short:"tonic", word:"tonic water"}, soda:{short:"sparkling water", word:"sparkling water"}, ginger:{short:"ginger ale", word:"ginger ale"}
+  };
+  var QUIP2 = {
+    cola:"Classic. Just like your dad's.", lime:"Vitamin C. Basically a smoothie.", orange:"Breakfast of bad decisions.",
+    mango:"Tropical. In Leiden. In November. Bold.", grape:"Tastes like purple. Trust it.", tonic:"Bitter. Like your ex.",
+    soda:"Fizzy water. Wild night planned, then.", ginger:"Ginger ale. Strong grandad energy.",
+    neat:"Neat? Sit near the door.", rocks:"Chilled. Unlike you after three of these."
+  };
+
+  var state = {spirit:null, serve:null, rsvp:null, name:"", song:""};
+  var BAR = window.BAR = {state:state, step:1, onChange:null, onRsvp:null, entered:false, onEnter:null};
+  function $(s){ return document.querySelector(s); }
+  function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function cap1(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  function an(w){ return (/^[aeiou]/i.test(w) ? "an " : "a ") + w; }
+  function store(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+  var wideQuery = window.matchMedia ? matchMedia("(min-width:900px), (min-width:700px) and (orientation:landscape)") : {matches:true};
+  var reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* ---------- spooky / classic ---------- */
+  function paintToggle(){
+    var spooky = document.documentElement.dataset.theme === "spooky", b = $("#themeToggle");
+    b.setAttribute("aria-pressed", String(spooky));
+    b.querySelector(".ic").textContent = spooky ? "🎃" : "🥂";
+    b.querySelector(".tx").textContent = spooky ? "Spooky" : "Classic";
+    b.title = spooky ? "Switch to the classic bar" : "Switch to the spooky bar";
+    $('meta[name="theme-color"]').content = spooky ? "#07040a" : "#040b0c";
+  }
+  $("#themeToggle").addEventListener("click", function(){
+    var next = document.documentElement.dataset.theme === "spooky" ? "classic" : "spooky";
+    document.documentElement.dataset.theme = next; store("rb-theme", next); paintToggle();
+  });
+  paintToggle();
+
+  /* ---------- fill the party details in ---------- */
+  $$('[data-fill="when"]').forEach(function(el){ el.textContent = PARTY.dayLabel + ", from " + PARTY.time; });
+  $$('[data-fill="day"]').forEach(function(el){ el.textContent = PARTY.dayLabel + ", " + PARTY.time; });
+  $$('[data-fill="place"]').forEach(function(el){ el.textContent = PARTY.place; });
+  $("#mapLink").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(PARTY.mapQuery);
+  $("#doorTitle").textContent = "I'm turning " + PARTY.age + ".";
+  $("#sendBtn").textContent = "Tell " + PARTY.host;
+
+  /* ---------- who's at the door ---------- */
+  function nameFromHash(){
+    var h = (location.hash || "").replace(/^#/, "");
+    if(!h || h === "host") return "";
+    try{ h = decodeURIComponent(h); }catch(e){}
+    h = h.replace(/[_.~]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 30);
+    return h.charAt(0).toUpperCase() + h.slice(1);
+  }
+  function first(){ return (state.name || "").split(" ")[0]; }
+  function slug(name){ return name.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().replace(/\s+/g, "_").replace(/[^A-Za-z0-9._~-]/g, ""); }
+
+  /* ---------- the drink, in words ---------- */
+  function describe(){
+    var s = state.spirit, v = state.serve, S = SPIRITS[s], M = MIXERS[v];
+    if(!s) return {complete:false};
+    if(s === "none") return M ? {complete:true, title:cap1(M.word), have:"Just " + an(M.word) + " for me.", pour:an(M.word)} : {complete:false};
+    if(!v) return {complete:false};
+    if(M) return {complete:true, title:S.label + " & " + M.short, have:"I'll have " + an(S.word) + " and " + M.short + ".", pour:an(S.word) + " and " + M.short};
+    if(v === "neat") return {complete:true, title:S.label + ", neat", have:"I'll have " + an(S.word) + ", neat.", pour:an(S.word)};
+    return {complete:true, title:S.label + " on the rocks", have:"I'll have " + an(S.word) + " on the rocks.", pour:an(S.word)};
+  }
+  function message(d, rsvp){
+    if(!d.complete || !rsvp) return "";
+    var hi = state.name ? PARTY.host + ", it's " + state.name + ". " : "Hey " + PARTY.host + "! ";
+    var song = state.song.trim();
+    if(rsvp === "yes") return hi + "I'm in for " + PARTY.dayShort + ". " + d.have + (song ? " Song request: " + song + "." : "");
+    return hi + "Can't make " + PARTY.dayShort + ", sorry. Have " + d.pour + " for me. Happy " + ordinal(PARTY.age) + "!" + (song ? " Play " + song + " in my honour." : "");
+  }
+  function ordinal(n){ var t = n % 100, u = n % 10; return n + (t > 10 && t < 14 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th"); }
+  function waLink(msg){ return "https://wa.me/" + PARTY.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent(msg); }
+
+  /* ---------- tell the backend, so the host knows what to buy ---------- */
+  // one random id per browser: keeps two guests with the same name apart, and lets a guest update their own answer
+  var guestId = store("rb-id");
+  if(!guestId){ guestId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36); store("rb-id", guestId); }
+  var sentOnce = store("rb-sent") === "1", lastPosted = "", songTimer = null;
+  function record(sent){
+    var d = describe();
+    if(!d.complete || !state.rsvp || !state.name || location.protocol.indexOf("http") !== 0) return;
+    if(sent){ sentOnce = true; store("rb-sent", "1"); }
+    var body = JSON.stringify({id:guestId, guest:state.name, attending:state.rsvp, spirit:state.spirit, serve:state.serve, drink:d.title, song:state.song.trim(), sentOnWhatsapp:sentOnce});
+    if(body === lastPosted) return;
+    lastPosted = body;
+    try{ fetch("/api/rsvp", {method:"POST", headers:{"Content-Type":"application/json"}, body:body, keepalive:true}).catch(function(){ lastPosted = ""; }); }catch(e){}
+  }
+
+  /* ---------- steps ---------- */
+  function go(n){
+    var d = describe();
+    if(n === 2 && !state.spirit) n = 1;
+    if(n === 3 && !d.complete) n = state.spirit ? 2 : 1;
+    BAR.step = n;
+    for(var i = 1; i <= 3; i++) $("#sec-" + i).classList.toggle("on", i === n);
+    if(!wideQuery.matches) window.scrollTo(0, 0);      // on a phone, keep the bar in view
+    render();
+    if(BAR.onChange) BAR.onChange();
+    if(n === 3 && state.rsvp && BAR.onRsvp) BAR.onRsvp(state.rsvp);
+  }
+
+  function render(){
+    var s = state.spirit, v = state.serve, r = state.rsvp, d = describe(), msg = message(d, r);
+    $$("[data-spirit]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-spirit") === s)); });
+    $$("[data-mixer]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-mixer") === v)); });
+    $$("[data-serve]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-serve") === v)); });
+    $$("[data-rsvp]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-rsvp") === r)); });
+    $("#serveGroup").hidden = s === "none";
+    $("#h-1").textContent = state.name ? "What's your poison, " + first() + "?" : "What's your poison?";
+    $("#h-2").textContent = s === "none" ? "Fine. Which one?" : (SPIRITS[s] ? "How do you take your " + SPIRITS[s].word + "?" : "How do you take it?");
+    $("#quip2").textContent = QUIP2[v] || "";
+    $("#next-1").disabled = !s;
+    $("#next-2").disabled = !d.complete;
+    $("#toast").textContent = r === "yes" && d.complete ? d.title + " it is. See you " + PARTY.dayShort + (state.name ? ", " + first() : "") + "." : r === "no" ? "Fine. More for me." : "";
+    var a = $("#sendBtn");
+    if(msg){ a.href = waLink(msg); a.target = "_blank"; a.rel = "noopener"; a.removeAttribute("aria-disabled"); }
+    else { a.href = "#"; a.removeAttribute("target"); a.setAttribute("aria-disabled", "true"); }
+  }
+
+  document.addEventListener("click", function(e){
+    if(!$("#host").hidden) return;
+    var t = e.target.closest("[data-go]");
+    if(t){ if(!t.disabled) go(+t.getAttribute("data-go")); return; }
+    var b = e.target.closest("[data-spirit]");
+    if(b){
+      state.spirit = b.getAttribute("data-spirit");
+      if(state.spirit === "none" && (state.serve === "neat" || state.serve === "rocks")) state.serve = null;
+      render(); if(BAR.onChange) BAR.onChange(); return;
+    }
+    b = e.target.closest("[data-mixer],[data-serve]");
+    if(b){ state.serve = b.getAttribute("data-mixer") || b.getAttribute("data-serve"); render(); if(BAR.onChange) BAR.onChange(); return; }
+    b = e.target.closest("[data-rsvp]");
+    if(b){
+      state.rsvp = b.getAttribute("data-rsvp"); render(); record(false);
+      var show = BAR.onRsvp ? BAR.onRsvp(state.rsvp) : null;
+      // on a phone, let the clink (or the sad empty glass) play before scrolling down to the send button
+      var wide = wideQuery.matches;
+      var pause = new Promise(function(res){ setTimeout(res, wide ? 450 : 4200); });
+      Promise.race([wide || !show ? pause : Promise.all([show, new Promise(function(res){ setTimeout(res, 600); })]), pause]).then(function(){
+        var el = $("#sec-3 .small"); if(el && el.scrollIntoView) el.scrollIntoView({behavior:reduceMotion ? "auto" : "smooth", block:"nearest"});
+      });
+      return;
+    }
+    if(e.target.closest("#sendBtn")){
+      if(!message(describe(), state.rsvp)) e.preventDefault(); else record(true);
+    }
+  });
+  $("#song").addEventListener("input", function(){
+    state.song = this.value; render();
+    clearTimeout(songTimer); songTimer = setTimeout(function(){ record(false); }, 1200);
+  });
+  window.addEventListener("pagehide", function(){ record(false); });
+
+  /* ---------- the door ---------- */
+  document.documentElement.classList.add("at-door");
+  var hashName = nameFromHash();
+  if(hashName){
+    state.name = hashName;
+    $("#doorTitle").textContent = hashName.split(" ")[0] + ", I'm turning " + PARTY.age + ".";
+    $("#nameField").hidden = true;
+  } else {
+    var saved = store("rb-name");
+    if(saved) $("#guestName").value = saved;
+  }
+  $("#guestName").addEventListener("input", function(){ if(this.value.trim()){ $("#nameHint").hidden = true; this.classList.remove("missing"); } });
+  $("#doorForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if(!hashName){
+      var n = $("#guestName").value.replace(/\s+/g, " ").trim().slice(0, 30);
+      if(!n){ $("#nameHint").hidden = false; $("#guestName").classList.add("missing"); $("#guestName").focus(); return; }
+      state.name = n; store("rb-name", n);
+    }
+    $("#door").classList.add("gone");
+    document.documentElement.classList.remove("at-door");
+    BAR.entered = true; render();
+    if(BAR.onEnter) BAR.onEnter();
+  });
+
+  /* ---------- countdown, in whole days on the party's calendar ---------- */
+  function partyToday(){
+    try{ return new Intl.DateTimeFormat("en-CA", {timeZone:PARTY.timeZone, year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date()); }
+    catch(e){ var n = new Date(); return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0"); }
+  }
+  function countdown(){
+    var days = Math.round((Date.parse(PARTY.day) - Date.parse(partyToday())) / 86400000);
+    $("#countdown").textContent = days > 1 ? "in " + days + " days" : days === 1 ? "tomorrow" : days === 0 ? "tonight" : "thanks for coming";
+  }
+  countdown(); setInterval(countdown, 60000);
+
+  /* ---------- the host's back office (open the invite with #host) ---------- */
+  var SITE_URL = location.origin + location.pathname.replace(/index\.html$/, "");
+  var rows = [];
+  function showHost(){
+    var on = location.hash === "#host";
+    $("#host").hidden = !on;
+    if(on){
+      $("#door").classList.add("gone"); document.documentElement.classList.remove("at-door");
+      var k = null; try{ k = sessionStorage.getItem("rb-host"); }catch(e){}
+      if(k){ $("#hostKey").value = k; loadRsvps(); }
+    }
+  }
+  function hostError(msg){ var el = $("#hostErr"); el.textContent = msg || ""; el.hidden = !msg; }
+  function loadRsvps(){
+    var key = $("#hostKey").value;
+    if(!key){ hostError("Password first."); return; }
+    hostError("");
+    fetch("/api/rsvps", {headers:{Authorization:"Bearer " + key}, cache:"no-store"})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(res){
+        if(!res.ok){ hostError(res.j.error || "That didn't work."); $("#hostData").hidden = true; return; }
+        try{ sessionStorage.setItem("rb-host", key); }catch(e){}
+        rows = res.j.rsvps || []; drawRsvps();
+      })
+      .catch(function(){ hostError("Couldn't reach the server. Is this running on Vercel (or npm run dev)?"); });
+  }
+  function el(tag, text, cls){ var e = document.createElement(tag); if(text != null) e.textContent = text; if(cls) e.className = cls; return e; }
+  function drawRsvps(){
+    $("#hostData").hidden = false;
+    var yes = rows.filter(function(r){ return r.attending === "yes"; });
+    $("#stYes").textContent = yes.length;
+    $("#stNo").textContent = rows.length - yes.length;
+    $("#stSent").textContent = rows.filter(function(r){ return r.sentOnWhatsapp; }).length;
+
+    // Rough maths: four drinks a head, 40 ml of spirit and 150 ml of mixer each; 70 cl bottles and 1.5 l mixers.
+    var PER = 4, SHOT = 40, TOP = 150, spirits = {}, mixers = {}, ice = 0, people = {};
+    yes.forEach(function(r){
+      if(SPIRITS[r.spirit]){ spirits[r.spirit] = (spirits[r.spirit] || 0) + 1; (people[r.spirit] = people[r.spirit] || []).push(r.guest); }
+      if(MIXERS[r.serve]){ mixers[r.serve] = (mixers[r.serve] || 0) + 1; (people["m-" + r.serve] = people["m-" + r.serve] || []).push(r.guest); }
+      if(MIXERS[r.serve] || r.serve === "rocks") ice++;
+    });
+    var shop = $("#shop"); shop.textContent = "";
+    function line(name, qty, who){ var li = el("li"), l = el("div"); l.appendChild(el("span", name)); l.appendChild(el("span", who, "why")); li.appendChild(l); li.appendChild(el("span", qty, "qty")); shop.appendChild(li); }
+    Object.keys(SPIRITS).forEach(function(k){
+      var n = spirits[k]; if(!n) return;
+      var bottles = Math.max(1, Math.ceil(n * PER * SHOT / 700));
+      line(SPIRITS[k].label, bottles + " × 70 cl", n + (n === 1 ? " drinker: " : " drinkers: ") + people[k].join(", "));
+    });
+    Object.keys(MIXERS).forEach(function(k){
+      var n = mixers[k]; if(!n) return;
+      var bottles = Math.max(1, Math.ceil(n * PER * TOP / 1500));
+      line(cap1(MIXERS[k].word), bottles + " × 1.5 l", people["m-" + k].join(", "));
+    });
+    if(ice) line("Ice", Math.max(1, Math.ceil(ice / 4)) + " × 2 kg bag", ice + " people want it cold");
+    if(!shop.children.length) shop.appendChild(el("li", "Nobody's said yes yet."));
+    $("#shopNote").textContent = "Only counts people who said yes. Assumes about " + PER + " drinks each, so round up if your friends are who I think they are.";
+
+    var tb = $("#orders"); tb.textContent = "";
+    rows.forEach(function(r){
+      var tr = el("tr");
+      tr.appendChild(el("td", r.guest));
+      tr.appendChild(el("td", r.attending === "yes" ? "Yes" : "No", r.attending === "yes" ? "" : "no"));
+      tr.appendChild(el("td", r.drink));
+      tr.appendChild(el("td", r.song || "—"));
+      tr.appendChild(el("td", r.sentOnWhatsapp ? "Sent" : "Not yet", r.sentOnWhatsapp ? "" : "no"));
+      var when = ""; try{ when = new Date(r.updatedAt).toLocaleString("en-GB", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}); }catch(e){}
+      tr.appendChild(el("td", when));
+      tb.appendChild(tr);
+    });
+    if(!rows.length){ var tr = el("tr"), td = el("td", "No answers yet."); td.colSpan = 6; tr.appendChild(td); tb.appendChild(tr); }
+  }
+  $("#hostLogin").addEventListener("submit", function(e){ e.preventDefault(); loadRsvps(); });
+  $("#hostRefresh").addEventListener("click", loadRsvps);
+  $("#hostCsv").addEventListener("click", function(){
+    var q = function(v){ return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+    var csv = ["Guest,Coming,Spirit,Serve,Drink,Song,WhatsApp sent,Updated"].concat(rows.map(function(r){
+      return [r.guest, r.attending, r.spirit, r.serve, r.drink, r.song, r.sentOnWhatsapp ? "yes" : "no", r.updatedAt].map(q).join(",");
+    })).join("\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"})); a.download = "rsvps.csv"; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
+  var links = [];
+  $("#hostMake").addEventListener("click", function(){
+    var names = $("#hostNames").value.split(/\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+    var ul = $("#hostList"); ul.textContent = ""; links = [];
+    names.forEach(function(n){
+      var url = SITE_URL + "#" + slug(n); links.push(n + ": " + url);
+      var li = el("li"), label = el("div"), b = el("button", "Copy", "btn btn-ghost");
+      label.style.minWidth = "0"; label.appendChild(el("div", n)); label.appendChild(el("code", url)); b.type = "button";
+      b.addEventListener("click", function(){ try{ navigator.clipboard.writeText(url).then(function(){ b.textContent = "Copied"; }, function(){ b.textContent = "Select it"; }); }catch(e){ b.textContent = "Select it"; } });
+      li.appendChild(label); li.appendChild(b); ul.appendChild(li);
+    });
+    $("#hostCopyAll").disabled = !links.length;
+  });
+  $("#hostCopyAll").addEventListener("click", function(){ var b = this; try{ navigator.clipboard.writeText(links.join("\n")).then(function(){ b.textContent = "Copied"; }, function(){ b.textContent = "Copy failed"; }); }catch(e){} });
+  $("#hostClose").addEventListener("click", function(e){ e.preventDefault(); history.replaceState(null, "", location.pathname); $("#host").hidden = true; $("#door").classList.remove("gone"); document.documentElement.classList.add("at-door"); });
+  window.addEventListener("hashchange", showHost);
+  showHost();
+
+  render();
+})();
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
+<script type="module" src="bar.js"></script>
+</body>
+</html>
